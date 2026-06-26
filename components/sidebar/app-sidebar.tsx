@@ -1,4 +1,6 @@
 "use client";
+import { useOrganization } from "@clerk/nextjs";
+import { useEffect, useRef } from "react";
 
 import {
   Sidebar,
@@ -25,7 +27,7 @@ import {
   BotIcon,
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
+import { usePathname,useRouter } from "next/navigation";
 
 const globalLinks = [
   { label: "Dashboard", href: "/dashboard", icon: DashboardSquare01Icon },
@@ -34,7 +36,7 @@ const globalLinks = [
 ];
 
 const agentLinks = [
-  { label: "Customize", href: "customize", icon: FilterMailSquareIcon },
+  { label: "Customize", href: "/agents", icon: FilterMailSquareIcon },
   { label: "Knowledge", href: "knowledge", icon: BookOpen01Icon },
   { label: "Leads",     href: "leads",     icon: UserEdit01Icon },
   { label: "Inbox",     href: "inbox",     icon: Inbox },
@@ -42,9 +44,18 @@ const agentLinks = [
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const params = useParams();
-  const agentId = params?.agentId as string | undefined;
+const router = useRouter();
+const { organization } = useOrganization();
 
+const prevOrgId = useRef(organization?.id);
+useEffect(() => {
+  // org actually changed
+  if (prevOrgId.current && prevOrgId.current !== organization?.id) {
+    // clear agentId from URL so stale agent isn't shown
+    router.push(pathname); // removes all query params
+  }
+  prevOrgId.current = organization?.id;
+}, [organization?.id]);
   return (
     <Sidebar className="border-r border-sidebar-border">
 
@@ -92,15 +103,12 @@ export function AppSidebar() {
 
           <SidebarMenu>
             {agentLinks.map((link) => {
-              const fullHref = agentId
-                ? `/agents/${agentId}/${link.href}`
-                : `/agents/${link.href}`;
-              const isActive = pathname === fullHref;
+             
 
               return (
                 <SidebarMenuItem key={link.href}>
-                  <SidebarMenuButton asChild isActive={isActive}>
-                    <Link href={fullHref} className="flex items-center gap-3">
+                  <SidebarMenuButton asChild isActive={pathname === link.href}>
+                    <Link href={link.href} className="flex items-center gap-3">
                       <HugeiconsIcon icon={link.icon} size={18} color="currentColor" strokeWidth={1.5} />
                       <span>{link.label}</span>
                     </Link>

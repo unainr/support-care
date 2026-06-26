@@ -1,10 +1,11 @@
 import agents from "@/modules/agents/server/agents";
+import knowledge from "@/modules/knowledge/server/knowledge";
 import { Hono } from "hono";
 import { handle } from "hono/vercel";
 
 const app = new Hono().basePath("/api");
 
-const routes = app.route("/agents", agents);
+const routes = app.route("/agents", agents).route("/knowledge", knowledge);
 
 
 export const GET = handle(app);
