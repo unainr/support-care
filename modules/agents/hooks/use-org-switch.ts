@@ -3,11 +3,11 @@ import { client } from "@/lib/hono";
 import { useOrganization } from "@clerk/nextjs";
 import { useQuery } from "@tanstack/react-query";
 
-const { organization } = useOrganization();
 
 // TanStack Query will auto re-fetch when orgId changes
 // because orgId is part of the query key
 export const useOrgSwitch = () => {
+    const { organization } = useOrganization();
 return useQuery({
     queryKey: ["org", organization?.id],
     queryFn: async () => {
